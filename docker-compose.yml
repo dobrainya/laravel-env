@@ -1,0 +1,36 @@
+services:
+  nginx:
+    container_name: ${PROJECT_NAME}-nginx
+    hostname: ${PROJECT_NAME}-nginx
+    image: nginx:latest
+    volumes:
+      - ./app:/var/www/html
+      - ./logs/nginx:/var/log/nginx
+      - ./docker/nginx/conf.d:/etc/nginx/conf.d
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - backend
+  backend:
+    container_name: ${PROJECT_NAME}-backend
+    hostname: ${PROJECT_NAME}-backend
+    build:
+      context: docker/php/8.2
+    volumes:
+      - ./app:/var/www/html
+    depends_on:
+      - postgres
+  postgres:
+    container_name: ${PROJECT_NAME}-postgres
+    hostname: ${PROJECT_NAME}-postgres
+    image: postgres:15.4-alpine
+    volumes:
+      - ./var/postgresql:/var/lib/postgresql
+    environment:
+      POSTGRES_USER: "${DB_USER}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD}"
+      POSTGRES_DB: "${DB_NAME}"
+      PGDATA: "/var/lib/postgresql/pgdata"
+    ports:
+      - "5433:5432"
